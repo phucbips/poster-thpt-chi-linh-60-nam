@@ -201,45 +201,17 @@
     ctx.restore();
   }
 
-  function drawHeritageWatermark(ctx, logicalW, gold) {
+  async function drawBronzeDrumSvg(ctx, logicalW, logicalH, color, opacity) {
+    if (!window.BronzeDrum) return;
+    const innerW = logicalW - 56;
+    const innerH = logicalH - 56;
+    const svgStr = window.BronzeDrum.buildSvg(innerW, innerH, color);
+    const dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+    const img = await loadImage(dataUrl);
+    if (!img) return;
     ctx.save();
-    ctx.translate(logicalW / 2, 190);
-    ctx.strokeStyle = gold;
-    ctx.globalAlpha = 0.14;
-
-    ctx.lineWidth = 1.2;
-    ctx.setLineDash([4, 6]);
-    ctx.beginPath();
-    ctx.arc(0, 0, 260, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.setLineDash([]);
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(0, 0, 230, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.lineWidth = 1;
-    ctx.setLineDash([2, 8]);
-    ctx.beginPath();
-    ctx.arc(0, 0, 190, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.setLineDash([]);
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.arc(0, 0, 145, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.globalAlpha = 0.09;
-    ctx.lineWidth = 1;
-    for (let i = 0; i < 8; i++) {
-      const a = (i * Math.PI) / 4;
-      ctx.beginPath();
-      ctx.moveTo(Math.cos(a) * 210, Math.sin(a) * 210);
-      ctx.lineTo(Math.cos(a) * 280, Math.sin(a) * 280);
-      ctx.stroke();
-    }
+    ctx.globalAlpha = opacity;
+    ctx.drawImage(img, 28, 28, innerW, innerH);
     ctx.restore();
   }
 
@@ -484,9 +456,20 @@
     drawGlow(logicalW * 0.88, logicalH * 0.1, 440, 'rgba(198,147,53,0.16)');
     drawGlow(logicalW * 0.5, logicalH, 540, 'rgba(142,24,32,0.09)');
 
-    // 2. Heritage medallion watermark, borders, corners & lotus
-    if (state.showOrnaments) {
-      drawHeritageWatermark(ctx, logicalW, palette.gold);
+    // 2. Sweeping Dong Son Bronze Drum, borders, corners & lotus
+    if (state.showBronzeDrum) {
+      const drumColors = {
+        heritage: '#c99a3e',
+        crimson: '#e8c26c',
+        editorial: '#c29948',
+      };
+      await drawBronzeDrumSvg(
+        ctx,
+        logicalW,
+        logicalH,
+        drumColors[state.theme] || '#c99a3e',
+        state.bronzeDrumOpacity ?? 0.19
+      );
     }
 
     ctx.strokeStyle = palette.gold;

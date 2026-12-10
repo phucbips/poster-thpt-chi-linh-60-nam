@@ -950,17 +950,22 @@ input:focus-visible {
   z-index: 0;
 }
 
-.poster-heritage-watermark {
+.poster-bronze-drum {
   position: absolute;
-  top: -120px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 620px;
-  height: 620px;
-  color: var(--p-gold);
-  opacity: 0.14;
+  inset: 28px;
+  overflow: hidden;
   pointer-events: none;
   z-index: 1;
+}
+
+.poster-bronze-drum svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.poster-bronze-drum.hidden {
+  display: none;
 }
 
 .poster-outer-border {

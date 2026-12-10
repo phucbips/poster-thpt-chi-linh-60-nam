@@ -53,6 +53,8 @@
       columns: 4,
       featureGvcn: true,
       showHonorWings: true,
+      showBronzeDrum: true,
+      bronzeDrumOpacity: 0.19,
       showLabels: true,
       showOrnaments: true,
       topTitle: 'KỶ NIỆM 60 NĂM THÀNH LẬP TRƯỜNG THPT CHÍ LINH',
@@ -221,6 +223,22 @@
     ]
       .filter(Boolean)
       .join(' ');
+
+    // Large sweeping Dong Son Bronze Drum (warm antique gold)
+    const drumEl = document.getElementById('posterBronzeDrum');
+    const drumColors = {
+      heritage: '#c99a3e',
+      crimson: '#e8c26c',
+      editorial: '#c29948',
+    };
+    if (state.showBronzeDrum && window.BronzeDrum) {
+      drumEl.classList.remove('hidden');
+      drumEl.style.opacity = String(state.bronzeDrumOpacity ?? 0.19);
+      drumEl.innerHTML = window.BronzeDrum.buildSvg(dims.w - 56, dims.h - 56, drumColors[state.theme] || '#c99a3e');
+    } else {
+      drumEl.classList.add('hidden');
+      drumEl.innerHTML = '';
+    }
 
     // Update SVG ornament viewBox to match height
     const ornamentsSvg = document.getElementById('posterOrnaments');
@@ -464,6 +482,9 @@
     });
     document.getElementById('chkFeatureGvcn').checked = state.featureGvcn;
     document.getElementById('chkShowHonorWings').checked = state.showHonorWings;
+    document.getElementById('chkShowBronzeDrum').checked = state.showBronzeDrum;
+    document.getElementById('sliderBronzeDrumOpacity').value = state.bronzeDrumOpacity;
+    document.getElementById('valBronzeDrumOpacity').textContent = `${Math.round(state.bronzeDrumOpacity * 100)}%`;
     document.getElementById('chkShowLabels').checked = state.showLabels;
     document.getElementById('chkShowOrnaments').checked = state.showOrnaments;
     document.querySelectorAll('[data-frame]').forEach((b) => {
@@ -927,6 +948,60 @@
       state.showHonorWings = e.target.checked;
       renderPoster();
       scheduleSave();
+    });
+
+    document.getElementById('chkShowBronzeDrum').addEventListener('change', (e) => {
+      state.showBronzeDrum = e.target.checked;
+      renderPoster();
+      scheduleSave();
+    });
+
+    document.getElementById('sliderBronzeDrumOpacity').addEventListener('input', (e) => {
+      state.bronzeDrumOpacity = Number(e.target.value);
+      document.getElementById('valBronzeDrumOpacity').textContent = `${Math.round(state.bronzeDrumOpacity * 100)}%`;
+      const drumEl = document.getElementById('posterBronzeDrum');
+      if (drumEl) drumEl.style.opacity = String(state.bronzeDrumOpacity);
+      scheduleSave();
+    });
+
+    // Export / Import JSON draft backup
+    document.getElementById('btnExportDraft').addEventListener('click', () => {
+      const json = JSON.stringify(state);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'du-an-poster-60-nam-thpt-chi-linh.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      showToast('Đã lưu file dự án (.json) thành công!');
+    });
+
+    const importDraftInput = document.getElementById('importDraftInput');
+    document.getElementById('btnImportDraft').addEventListener('click', () => importDraftInput.click());
+    importDraftInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!parsed || !Array.isArray(parsed.teachers) || parsed.teachers.length === 0) {
+          throw new Error('Invalid draft file');
+        }
+        state = Object.assign(createDefaultState(), parsed);
+        if (!state.teachers.some((t) => t.id === state.selectedId)) {
+          state.selectedId = state.teachers[0].id;
+        }
+        renderAll();
+        scheduleSave();
+        showToast('Đã khôi phục toàn bộ dự án từ file nháp!');
+      } catch (err) {
+        showToast('File nháp không hợp lệ, vui lòng kiểm tra lại.');
+      } finally {
+        importDraftInput.value = '';
+      }
     });
 
     document.getElementById('chkShowLabels').addEventListener('change', (e) => {

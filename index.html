@@ -265,8 +265,17 @@
                 <span>Hiển thị bảng tên thầy cô & môn học dưới ảnh</span>
               </label>
               <label class="checkbox-row">
+                <input type="checkbox" id="chkShowBronzeDrum" checked />
+                <span>Hiển thị Trống Đồng Đông Sơn cỡ lớn (góc dưới-trái)</span>
+              </label>
+              <div class="slider-row compact" style="margin-bottom: 10px;">
+                <label for="sliderBronzeDrumOpacity">Độ rõ</label>
+                <input type="range" id="sliderBronzeDrumOpacity" min="0.05" max="0.35" step="0.01" value="0.19" />
+                <span class="slider-val" id="valBronzeDrumOpacity">19%</span>
+              </div>
+              <label class="checkbox-row">
                 <input type="checkbox" id="chkShowOrnaments" checked />
-                <span>Hiển thị hoa văn trống đồng, hoa sen & viền cổ điển</span>
+                <span>Hiển thị hoa sen & viền cổ điển</span>
               </label>
 
               <div class="field-row" style="margin-top: 12px;">
@@ -289,9 +298,14 @@
             </div>
 
             <div class="panel-group">
-              <h2 class="panel-heading">Dữ liệu nháp</h2>
-              <p class="helper-text">Mọi ảnh và chỉnh sửa được tự động lưu trên trình duyệt này.</p>
-              <button type="button" class="btn btn-ghost danger-text" id="btnResetAll">Khôi phục mặc định ban đầu</button>
+              <h2 class="panel-heading">Dữ liệu nháp & Sao lưu</h2>
+              <p class="helper-text">Mọi ảnh và chỉnh sửa được tự động lưu an toàn trên trình duyệt (không bị mất khi web cập nhật). Bạn cũng có thể sao lưu ra file để gửi sang máy khác.</p>
+              <div class="btn-row">
+                <button type="button" class="btn btn-secondary btn-sm" id="btnExportDraft">Lưu file nháp (.json)</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnImportDraft">Mở file nháp</button>
+                <input type="file" id="importDraftInput" accept="application/json,.json" hidden />
+              </div>
+              <button type="button" class="btn btn-ghost danger-text btn-sm" id="btnResetAll">Khôi phục mặc định ban đầu</button>
             </div>
           </section>
 
@@ -360,23 +374,8 @@
               <!-- Decorative Background & Borders -->
               <div class="poster-bg-texture" aria-hidden="true"></div>
 
-              <!-- Subtle Heritage Sunburst / Drum Medallion Watermark behind Header -->
-              <svg class="poster-heritage-watermark" viewBox="0 0 600 600" fill="none" aria-hidden="true">
-                <circle cx="300" cy="300" r="260" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 6"/>
-                <circle cx="300" cy="300" r="230" stroke="currentColor" stroke-width="1.5"/>
-                <circle cx="300" cy="300" r="190" stroke="currentColor" stroke-width="1" stroke-dasharray="2 8"/>
-                <circle cx="300" cy="300" r="145" stroke="currentColor" stroke-width="1.2"/>
-                <g stroke="currentColor" stroke-width="1" opacity="0.65">
-                  <line x1="300" y1="20" x2="300" y2="90"/>
-                  <line x1="300" y1="510" x2="300" y2="580"/>
-                  <line x1="20" y1="300" x2="90" y2="300"/>
-                  <line x1="510" y1="300" x2="580" y2="300"/>
-                  <line x1="102" y1="102" x2="152" y2="152"/>
-                  <line x1="448" y1="448" x2="498" y2="498"/>
-                  <line x1="498" y1="102" x2="448" y2="152"/>
-                  <line x1="152" y1="448" x2="102" y2="498"/>
-                </g>
-              </svg>
+              <!-- Large Sweeping Dong Son Bronze Drum (clipped cleanly inside inner border) -->
+              <div class="poster-bronze-drum" id="posterBronzeDrum" aria-hidden="true"></div>
 
               <div class="poster-outer-border" aria-hidden="true"></div>
               <div class="poster-inner-border" aria-hidden="true"></div>
@@ -501,6 +500,7 @@
   <!-- Toast notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="bronze-drum.js"></script>
   <script src="exporter.js"></script>
   <script src="app.js"></script>
 </body>
