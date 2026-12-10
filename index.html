@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thiết Kế Poster 60 Năm THPT Chí Linh — Lớp DK59</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="studio-shell">
+    <!-- Top Studio Header -->
+    <header class="studio-topbar">
+      <div class="brand-area">
+        <div class="brand-badge" aria-hidden="true">60</div>
+        <div>
+          <h1 class="studio-title">Poster Studio · THPT Chí Linh (1965–2025)</h1>
+          <p class="studio-subtitle" id="saveStatus">Đã sẵn sàng · Tự động lưu nháp trên trình duyệt</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="ratio-switcher" role="group" aria-label="Chọn tỉ lệ poster">
+          <button type="button" class="ratio-btn active" data-ratio="4:5" title="Khổ dọc 4:5 — Sang trọng, đăng Facebook & in đẹp">4:5 Dọc</button>
+          <button type="button" class="ratio-btn" data-ratio="1:1" title="Khổ vuông 1:1 — Đăng Facebook / Zalo">1:1 Vuông</button>
+          <button type="button" class="ratio-btn" data-ratio="a3" title="Khổ in A3 dọc (1:1.414) — Đóng khung tặng thầy cô">A3 In ấn</button>
+        </div>
+
+        <button type="button" class="btn btn-secondary" id="btnBatchUpload" title="Chọn nhiều ảnh thầy cô cùng lúc">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Tải nhiều ảnh</span>
+        </button>
+        <input type="file" id="batchFileInput" accept="image/*" multiple hidden />
+
+        <button type="button" class="btn btn-primary" id="btnQuickExport">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Xuất PNG siêu nét</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="studio-main">
+      <!-- Left Sidebar Inspector -->
+      <aside class="studio-sidebar" aria-label="Bảng điều khiển thiết kế">
+        <nav class="sidebar-tabs" role="tablist">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="teachers">Thầy Cô</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="content">Nội dung & Logo</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="style">Bố cục & Màu</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="export">Xuất ảnh</button>
+        </nav>
+
+        <div class="sidebar-scroll">
+          <!-- TAB 1: TEACHERS -->
+          <section class="tab-panel active" id="tab-teachers" role="tabpanel">
+            <div class="panel-group">
+              <div class="panel-header-row">
+                <h2 class="panel-heading">Danh sách thầy cô (<span id="teacherCountLabel">13</span>)</h2>
+                <button type="button" class="btn-link" id="btnAddTeacher">+ Thêm thầy/cô</button>
+              </div>
+              <p class="helper-text">Nhấn vào từng thầy cô bên dưới hoặc <strong>nhấn trực tiếp vào khung ảnh trên poster</strong> để tải ảnh, kéo-zoom căn mặt và sửa tên.</p>
+            </div>
+
+            <!-- Selected Teacher Editor -->
+            <div class="selected-editor" id="selectedTeacherEditor">
+              <div class="selected-editor-header">
+                <span class="selected-badge" id="selectedSlotBadge">GVCN</span>
+                <div class="selected-editor-actions">
+                  <button type="button" class="icon-btn" id="btnSetGvcn" title="Đặt làm GVCN nổi bật">★ GVCN</button>
+                  <button type="button" class="icon-btn danger" id="btnRemoveTeacher" title="Xóa thẻ này">Xóa</button>
+                </div>
+              </div>
+
+              <div class="photo-upload-row">
+                <div class="photo-thumb-preview" id="selectedPhotoPreview">
+                  <span>Chưa có ảnh</span>
+                </div>
+                <div class="photo-upload-controls">
+                  <button type="button" class="btn btn-secondary btn-sm" id="btnUploadSinglePhoto">Chọn ảnh gốc</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btnClearSinglePhoto">Gỡ ảnh</button>
+                  <input type="file" id="singlePhotoInput" accept="image/*" hidden />
+                </div>
+              </div>
+
+              <div class="field-row">
+                <label class="field-label" for="inputTeacherName">Họ và tên</label>
+                <input type="text" id="inputTeacherName" class="text-input" placeholder="VD: Cô Nguyễn Thị Lan" />
+              </div>
+
+              <div class="field-row">
+                <label class="field-label" for="inputTeacherSubject">Môn giảng dạy / Vai trò</label>
+                <input type="text" id="inputTeacherSubject" class="text-input" placeholder="VD: GVCN · Môn Ngữ Văn" />
+              </div>
+
+              <div class="framing-box">
+                <div class="framing-header">
+                  <span class="field-label">Căn chỉnh khuôn mặt (ảnh gốc 100%)</span>
+                  <button type="button" class="btn-link" id="btnResetFraming">Đặt lại</button>
+                </div>
+                <div class="slider-row">
+                  <label for="sliderZoom">Phóng to</label>
+                  <input type="range" id="sliderZoom" min="1" max="3" step="0.02" value="1" />
+                  <span class="slider-val" id="valZoom">1.00×</span>
+                </div>
+                <div class="slider-row">
+                  <label for="sliderPanX">Ngang</label>
+                  <input type="range" id="sliderPanX" min="-50" max="50" step="0.5" value="0" />
+                  <span class="slider-val" id="valPanX">0%</span>
+                </div>
+                <div class="slider-row">
+                  <label for="sliderPanY">Dọc</label>
+                  <input type="range" id="sliderPanY" min="-50" max="50" step="0.5" value="0" />
+                  <span class="slider-val" id="valPanY">0%</span>
+                </div>
+                <p class="micro-tip">Mẹo: Bạn có thể kéo chuột trực tiếp trên ảnh ở poster bên phải để di chuyển khuôn mặt nhanh hơn.</p>
+              </div>
+            </div>
+
+            <!-- Sortable Teacher List -->
+            <div class="panel-group">
+              <div class="panel-header-row">
+                <h3 class="panel-subheading">Thứ tự hiển thị (kéo thả để đổi chỗ)</h3>
+              </div>
+              <ul class="teacher-list" id="teacherList"></ul>
+            </div>
+          </section>
+
+          <!-- TAB 2: CONTENT & LOGO -->
+          <section class="tab-panel" id="tab-content" role="tabpanel">
+            <div class="panel-group">
+              <h2 class="panel-heading">Logo trường THPT Chí Linh</h2>
+              <p class="helper-text">Tải lên file logo chuẩn của trường (PNG hoặc JPG). Chế độ huy hiệu tròn sẽ tự lồng viền vàng gọn gàng kể cả khi ảnh có nền trắng.</p>
+              <div class="logo-uploader-card">
+                <div class="logo-preview-box" id="schoolLogoPreview">
+                  <span>Chưa tải logo</span>
+                </div>
+                <div class="logo-controls">
+                  <div class="btn-row">
+                    <button type="button" class="btn btn-secondary btn-sm" id="btnUploadSchoolLogo">Tải logo trường</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btnClearSchoolLogo">Gỡ</button>
+                    <input type="file" id="schoolLogoInput" accept="image/*" hidden />
+                  </div>
+                  <label class="checkbox-row">
+                    <input type="checkbox" id="chkSchoolLogoMedallion" checked />
+                    <span>Lồng huy hiệu tròn viền vàng</span>
+                  </label>
+                  <div class="slider-row compact">
+                    <label for="sliderLogoScale">Tỉ lệ</label>
+                    <input type="range" id="sliderLogoScale" min="0.6" max="1.6" step="0.02" value="1" />
+                    <span class="slider-val" id="valLogoScale">100%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-group">
+              <h2 class="panel-heading">Huy hiệu 60 Năm (Góc phải)</h2>
+              <p class="helper-text">Mặc định dùng huy hiệu vector 60 năm sắc nét (không lỗi chữ). Bạn cũng có thể tải lên logo 60 năm chính thức nếu trường có.</p>
+              <div class="btn-row">
+                <button type="button" class="btn btn-secondary btn-sm" id="btnUploadBadge60">Tải ảnh huy hiệu 60 năm riêng</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btnResetBadge60">Dùng vector chuẩn</button>
+                <input type="file" id="badge60Input" accept="image/*" hidden />
+              </div>
+            </div>
+
+            <div class="panel-group">
+              <h2 class="panel-heading">Nội dung tiêu đề & chân trang</h2>
+              <div class="field-row">
+                <label class="field-label" for="inputTopTitle">Tiêu đề trên cùng</label>
+                <input type="text" id="inputTopTitle" class="text-input" />
+              </div>
+              <div class="field-row">
+                <label class="field-label" for="inputYearRange">Niên khóa / Mốc năm</label>
+                <input type="text" id="inputYearRange" class="text-input" />
+              </div>
+              <div class="field-row">
+                <label class="field-label" for="inputRibbonTitle">Tiêu đề dải ruy-băng chính</label>
+                <input type="text" id="inputRibbonTitle" class="text-input" />
+              </div>
+              <div class="field-row">
+                <label class="field-label" for="inputSubtitle">Dòng tri ân / Slogan</label>
+                <input type="text" id="inputSubtitle" class="text-input" />
+              </div>
+              <div class="field-row">
+                <label class="field-label" for="inputFooterMain">Chân trang chính</label>
+                <input type="text" id="inputFooterMain" class="text-input" />
+              </div>
+              <div class="field-row">
+                <label class="field-label" for="inputFooterSub">Chữ ký lớp (dưới cùng)</label>
+                <input type="text" id="inputFooterSub" class="text-input" />
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 3: LAYOUT & STYLE -->
+          <section class="tab-panel" id="tab-style" role="tabpanel">
+            <div class="panel-group">
+              <h2 class="panel-heading">Bảng màu & Phong cách</h2>
+              <div class="theme-cards" role="radiogroup" aria-label="Chọn bảng màu poster">
+                <button type="button" class="theme-card active" data-theme="heritage">
+                  <span class="theme-swatch swatch-heritage"></span>
+                  <span class="theme-info">
+                    <strong>Truyền thống Sang trọng</strong>
+                    <small>Nền kem ấm · Đỏ son · Vàng đồng</small>
+                  </span>
+                </button>
+                <button type="button" class="theme-card" data-theme="crimson">
+                  <span class="theme-swatch swatch-crimson"></span>
+                  <span class="theme-info">
+                    <strong>Bảng Vàng Đỏ Đô</strong>
+                    <small>Nền đỏ đô thẫm · Chữ & viền vàng kim</small>
+                  </span>
+                </button>
+                <button type="button" class="theme-card" data-theme="editorial">
+                  <span class="theme-swatch swatch-editorial"></span>
+                  <span class="theme-info">
+                    <strong>Tinh giản Editorial</strong>
+                    <small>Trắng ngà · Đỏ rượu vang · Tối giản</small>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div class="panel-group">
+              <h2 class="panel-heading">Bố cục khung ảnh</h2>
+              <label class="checkbox-row">
+                <input type="checkbox" id="chkFeatureGvcn" checked />
+                <span>Tôn vinh 1 GVCN nổi bật ở hàng trên cùng</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="chkShowLabels" checked />
+                <span>Hiển thị tên thầy cô & môn học dưới ảnh</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="chkShowOrnaments" checked />
+                <span>Hiển thị họa tiết hoa sen & viền cổ điển</span>
+              </label>
+
+              <div class="field-row" style="margin-top: 12px;">
+                <label class="field-label">Kiểu dáng khung ảnh</label>
+                <div class="segmented-control" role="group" aria-label="Kiểu dáng khung ảnh">
+                  <button type="button" class="seg-btn active" data-frame="arch">Vòm cổ điển</button>
+                  <button type="button" class="seg-btn" data-frame="rounded">Bo góc thanh lịch</button>
+                  <button type="button" class="seg-btn" data-frame="oval">Bầu dục</button>
+                </div>
+              </div>
+
+              <div class="field-row" style="margin-top: 12px;">
+                <label class="field-label">Số cột hàng bộ môn</label>
+                <div class="segmented-control" role="group" aria-label="Số cột lưới thầy cô">
+                  <button type="button" class="seg-btn" data-cols="3">3 cột</button>
+                  <button type="button" class="seg-btn active" data-cols="4">4 cột (Chuẩn)</button>
+                  <button type="button" class="seg-btn" data-cols="5">5 cột</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-group">
+              <h2 class="panel-heading">Dữ liệu nháp</h2>
+              <p class="helper-text">Mọi ảnh và chỉnh sửa được tự động lưu trên trình duyệt này.</p>
+              <button type="button" class="btn btn-ghost danger-text" id="btnResetAll">Khôi phục mặc định ban đầu</button>
+            </div>
+          </section>
+
+          <!-- TAB 4: EXPORT -->
+          <section class="tab-panel" id="tab-export" role="tabpanel">
+            <div class="panel-group">
+              <h2 class="panel-heading">Xuất file Poster PNG chất lượng cao</h2>
+              <p class="helper-text">File xuất ra giữ nguyên 100% ảnh khuôn mặt gốc, vẽ lại sắc nét bằng Canvas độ phân giải cao (không bị mờ hay lỗi font).</p>
+
+              <div class="export-options">
+                <label class="export-option">
+                  <input type="radio" name="exportScale" value="1" />
+                  <div>
+                    <strong>Chuẩn Web (1200px)</strong>
+                    <small>Nhẹ, gửi nhanh qua Zalo / Messenger</small>
+                  </div>
+                </label>
+                <label class="export-option">
+                  <input type="radio" name="exportScale" value="2" checked />
+                  <div>
+                    <strong>HD Sắc nét (2400px · Khuyên dùng)</strong>
+                    <small>Đăng Facebook không bị vỡ, in khổ A4 đẹp</small>
+                  </div>
+                </label>
+                <label class="export-option">
+                  <input type="radio" name="exportScale" value="3" />
+                  <div>
+                    <strong>Siêu nét 4K / In ấn 300 DPI (3600px)</strong>
+                    <small>Dành cho in khổ lớn A3 / A2 đóng khung kính</small>
+                  </div>
+                </label>
+              </div>
+
+              <div class="export-summary" id="exportSummary">
+                Kích thước dự kiến: <strong>2400 × 3000 px</strong> (PNG)
+              </div>
+
+              <button type="button" class="btn btn-primary btn-full" id="btnExportMain">
+                Tải xuống Poster PNG
+              </button>
+              <p class="export-feedback" id="exportFeedback" aria-live="polite"></p>
+            </div>
+          </section>
+        </div>
+      </aside>
+
+      <!-- Right Interactive Poster Stage -->
+      <main class="studio-stage" id="studioStage" aria-label="Bản xem trước poster">
+        <div class="stage-toolbar">
+          <div class="stage-hint" id="stageHint">Nhấn vào khung ảnh thầy cô để chỉnh · Kéo trực tiếp trên ảnh để căn mặt</div>
+          <div class="zoom-controls">
+            <button type="button" class="zoom-btn" id="btnStageZoomOut" aria-label="Thu nhỏ khung xem">−</button>
+            <span id="stageZoomLabel">Vừa khung</span>
+            <button type="button" class="zoom-btn" id="btnStageZoomIn" aria-label="Phóng to khung xem">+</button>
+            <button type="button" class="zoom-btn" id="btnStageZoomFit">Vừa khung</button>
+          </div>
+        </div>
+
+        <div class="stage-viewport" id="stageViewport">
+          <div class="poster-scale-wrapper" id="posterScaleWrapper">
+            <!-- THE POSTER ARTBOARD (Base logical width: 1200px) -->
+            <div class="poster-artboard theme-heritage ratio-4-5 frame-arch" id="posterArtboard">
+              <!-- Decorative Background & Borders -->
+              <div class="poster-bg-texture" aria-hidden="true"></div>
+              <div class="poster-outer-border" aria-hidden="true"></div>
+              <div class="poster-inner-border" aria-hidden="true"></div>
+
+              <!-- Subtle Vector Ornaments (Corners + Lotus Watermark) -->
+              <svg class="poster-ornaments" id="posterOrnaments" viewBox="0 0 1200 1500" preserveAspectRatio="none" aria-hidden="true">
+                <!-- Top-left corner flourish -->
+                <g class="ornament-stroke" fill="none" stroke-width="1.8" opacity="0.55">
+                  <path d="M 42 120 L 42 42 L 120 42" />
+                  <path d="M 52 108 L 52 52 L 108 52" stroke-width="1" />
+                  <circle cx="52" cy="52" r="3.5" class="ornament-fill" />
+                </g>
+                <!-- Top-right corner flourish -->
+                <g class="ornament-stroke" fill="none" stroke-width="1.8" opacity="0.55" transform="translate(1200,0) scale(-1,1)">
+                  <path d="M 42 120 L 42 42 L 120 42" />
+                  <path d="M 52 108 L 52 52 L 108 52" stroke-width="1" />
+                  <circle cx="52" cy="52" r="3.5" class="ornament-fill" />
+                </g>
+                <!-- Bottom-left corner flourish -->
+                <g class="ornament-stroke" fill="none" stroke-width="1.8" opacity="0.55" transform="translate(0,1500) scale(1,-1)">
+                  <path d="M 42 120 L 42 42 L 120 42" />
+                  <path d="M 52 108 L 52 52 L 108 52" stroke-width="1" />
+                  <circle cx="52" cy="52" r="3.5" class="ornament-fill" />
+                </g>
+                <!-- Bottom-right corner flourish -->
+                <g class="ornament-stroke" fill="none" stroke-width="1.8" opacity="0.55" transform="translate(1200,1500) scale(-1,-1)">
+                  <path d="M 42 120 L 42 42 L 120 42" />
+                  <path d="M 52 108 L 52 52 L 108 52" stroke-width="1" />
+                  <circle cx="52" cy="52" r="3.5" class="ornament-fill" />
+                </g>
+              </svg>
+
+              <!-- Delicate Lotus Line-Art Bottom Accents -->
+              <svg class="poster-lotus lotus-left" viewBox="0 0 180 120" fill="none" aria-hidden="true">
+                <path d="M90 18 C75 45 72 78 90 104 C108 78 105 45 90 18 Z" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M90 104 C62 88 48 64 56 36 C74 52 84 74 90 104 Z" stroke="currentColor" stroke-width="1.4"/>
+                <path d="M90 104 C118 88 132 64 124 36 C106 52 96 74 90 104 Z" stroke="currentColor" stroke-width="1.4"/>
+                <path d="M90 104 C50 98 26 82 22 58 C48 66 72 82 90 104 Z" stroke="currentColor" stroke-width="1.2" opacity="0.8"/>
+                <path d="M90 104 C130 98 154 82 158 58 C132 66 108 82 90 104 Z" stroke="currentColor" stroke-width="1.2" opacity="0.8"/>
+              </svg>
+              <svg class="poster-lotus lotus-right" viewBox="0 0 180 120" fill="none" aria-hidden="true">
+                <path d="M90 18 C75 45 72 78 90 104 C108 78 105 45 90 18 Z" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M90 104 C62 88 48 64 56 36 C74 52 84 74 90 104 Z" stroke="currentColor" stroke-width="1.4"/>
+                <path d="M90 104 C118 88 132 64 124 36 C106 52 96 74 90 104 Z" stroke="currentColor" stroke-width="1.4"/>
+                <path d="M90 104 C50 98 26 82 22 58 C48 66 72 82 90 104 Z" stroke="currentColor" stroke-width="1.2" opacity="0.8"/>
+                <path d="M90 104 C130 98 154 82 158 58 C132 66 108 82 90 104 Z" stroke="currentColor" stroke-width="1.2" opacity="0.8"/>
+              </svg>
+
+              <!-- POSTER CONTENT INNER -->
+              <div class="poster-content">
+                <!-- Header Band: Left School Logo | Center Title | Right 60th Emblem -->
+                <header class="poster-header">
+                  <!-- Left: Official School Logo Slot -->
+                  <button type="button" class="poster-logo-slot medallion" id="posterSchoolLogoBtn" title="Nhấn để tải logo trường THPT Chí Linh">
+                    <div class="logo-placeholder-inner" id="posterSchoolLogoInner">
+                      <span class="logo-ph-top">LOGO</span>
+                      <span class="logo-ph-sub">THPT CHÍ LINH</span>
+                    </div>
+                  </button>
+
+                  <!-- Center: Anniversary Heading -->
+                  <div class="poster-header-center">
+                    <div class="poster-top-title" id="posterTopTitle">KỶ NIỆM 60 NĂM THÀNH LẬP TRƯỜNG THPT CHÍ LINH</div>
+                    <div class="poster-year-row">
+                      <span class="year-ornament-line"></span>
+                      <span class="poster-year-text" id="posterYearRange">1965 – 2025</span>
+                      <span class="year-ornament-line"></span>
+                    </div>
+                  </div>
+
+                  <!-- Right: Crisp 60-Year Vector Emblem (or Custom Uploaded Emblem) -->
+                  <button type="button" class="poster-badge60-slot" id="posterBadge60Btn" title="Huy hiệu 60 năm (nhấn để thay bằng ảnh riêng nếu có)">
+                    <div id="posterBadge60Inner" class="badge60-vector-wrap">
+                      <!-- Crisp SVG 60th Anniversary Medallion -->
+                      <svg viewBox="0 0 140 140" class="badge60-svg" aria-label="Huy hiệu 60 năm 1965 - 2025">
+                        <defs>
+                          <linearGradient id="goldGrad60" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#f6df9d"/>
+                            <stop offset="45%" stop-color="#d4a348"/>
+                            <stop offset="100%" stop-color="#9e6d1d"/>
+                          </linearGradient>
+                          <linearGradient id="crimsonGrad60" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#a81d25"/>
+                            <stop offset="100%" stop-color="#6e0e14"/>
+                          </linearGradient>
+                        </defs>
+                        <circle cx="70" cy="70" r="64" fill="url(#crimsonGrad60)" stroke="url(#goldGrad60)" stroke-width="3.5"/>
+                        <circle cx="70" cy="70" r="57" fill="none" stroke="url(#goldGrad60)" stroke-width="1" stroke-dasharray="3 3" opacity="0.85"/>
+                        <text x="70" y="76" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-weight="800" font-size="54" fill="url(#goldGrad60)" letter-spacing="-2">60</text>
+                        <text x="70" y="99" text-anchor="middle" font-family="'Be Vietnam Pro', sans-serif" font-weight="700" font-size="13.5" fill="#fdf6e7" letter-spacing="3">NĂM</text>
+                        <text x="70" y="115" text-anchor="middle" font-family="'Be Vietnam Pro', sans-serif" font-weight="600" font-size="9.5" fill="#f3d88e" letter-spacing="1.2">1965 – 2025</text>
+                      </svg>
+                    </div>
+                  </button>
+                </header>
+
+                <!-- Main Ribbon Banner -->
+                <div class="poster-ribbon-section">
+                  <div class="poster-ribbon">
+                    <span class="ribbon-wing left" aria-hidden="true"></span>
+                    <h2 class="poster-ribbon-title" id="posterRibbonTitle">NHỮNG THẦY CÔ ĐÃ GIẢNG DẠY LỚP DK59</h2>
+                    <span class="ribbon-wing right" aria-hidden="true"></span>
+                  </div>
+                  <p class="poster-subtitle" id="posterSubtitle">Tri ân sâu sắc • Tôn vinh người đưa đò thầm lặng</p>
+                </div>
+
+                <!-- Teacher Portraits Area -->
+                <div class="poster-portraits-area" id="posterPortraitsArea">
+                  <!-- Featured GVCN Row (optional) -->
+                  <div class="poster-gvcn-row" id="posterGvcnRow"></div>
+                  <!-- Subject Teachers Grid -->
+                  <div class="poster-teachers-grid cols-4" id="posterTeachersGrid"></div>
+                </div>
+
+                <!-- Footer Band -->
+                <footer class="poster-footer">
+                  <div class="footer-bar">
+                    <span class="footer-main-text" id="posterFooterMain">TRƯỜNG THPT CHÍ LINH • 60 NĂM XÂY DỰNG VÀ PHÁT TRIỂN</span>
+                  </div>
+                  <div class="footer-sub-text" id="posterFooterSub">LỚP DK59 – KÍNH TẶNG THẦY CÔ</div>
+                </footer>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="exporter.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
