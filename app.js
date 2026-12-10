@@ -52,18 +52,24 @@
       frameStyle: 'arch',
       columns: 4,
       featureGvcn: true,
+      showHonorWings: true,
       showLabels: true,
       showOrnaments: true,
       topTitle: 'KỶ NIỆM 60 NĂM THÀNH LẬP TRƯỜNG THPT CHÍ LINH',
       yearRange: '1965 – 2025',
       ribbonTitle: 'NHỮNG THẦY CÔ ĐÃ GIẢNG DẠY LỚP DK59',
       subtitle: 'Tri ân sâu sắc • Tôn vinh người đưa đò thầm lặng',
+      honorQuote: '“Một chữ cũng là thầy, nửa chữ cũng là thầy”',
+      classInfoTitle: 'TẬP THỂ LỚP DK59',
+      classInfoSub: 'Kính dâng lời tri ân sâu sắc',
       footerMain: 'TRƯỜNG THPT CHÍ LINH • 60 NĂM XÂY DỰNG VÀ PHÁT TRIỂN',
       footerSub: 'LỚP DK59 – KÍNH TẶNG THẦY CÔ',
       schoolLogo: null,
       schoolLogoMedallion: true,
       schoolLogoScale: 1,
       badge60Custom: null,
+      schoolBgPhoto: null,
+      schoolBgOpacity: 0.11,
       teachers,
       selectedId: teachers[0].id,
     };
@@ -228,8 +234,21 @@
     document.getElementById('posterYearRange').textContent = state.yearRange;
     document.getElementById('posterRibbonTitle').textContent = state.ribbonTitle;
     document.getElementById('posterSubtitle').textContent = state.subtitle;
+    document.getElementById('posterHonorQuote').textContent = state.honorQuote;
+    document.getElementById('posterClassInfoTitle').textContent = state.classInfoTitle;
+    document.getElementById('posterClassInfoSub').textContent = state.classInfoSub;
     document.getElementById('posterFooterMain').textContent = state.footerMain;
     document.getElementById('posterFooterSub').textContent = state.footerSub;
+
+    // Optional faded real school photo background
+    const schoolBgEl = document.getElementById('posterSchoolBg');
+    if (state.schoolBgPhoto) {
+      schoolBgEl.style.backgroundImage = `url("${state.schoolBgPhoto}")`;
+      schoolBgEl.style.opacity = String(state.schoolBgOpacity);
+    } else {
+      schoolBgEl.style.backgroundImage = 'none';
+      schoolBgEl.style.opacity = '0';
+    }
 
     // School logo
     const logoBtn = document.getElementById('posterSchoolLogoBtn');
@@ -269,9 +288,10 @@
 
     // Portraits
     const gvcnRow = document.getElementById('posterGvcnRow');
+    const gvcnSlot = document.getElementById('gvcnCardSlot');
     const grid = document.getElementById('posterTeachersGrid');
     grid.className = `poster-teachers-grid cols-${state.columns}`;
-    gvcnRow.innerHTML = '';
+    gvcnSlot.innerHTML = '';
     grid.innerHTML = '';
 
     const gvcnTeacher = state.featureGvcn ? state.teachers.find((t) => t.isGvcn) || state.teachers[0] : null;
@@ -279,7 +299,8 @@
 
     if (gvcnTeacher) {
       gvcnRow.classList.remove('hidden');
-      gvcnRow.appendChild(buildPortraitCard(gvcnTeacher, true));
+      gvcnRow.classList.toggle('no-wings', !state.showHonorWings);
+      gvcnSlot.appendChild(buildPortraitCard(gvcnTeacher, true));
     } else {
       gvcnRow.classList.add('hidden');
     }
@@ -304,7 +325,7 @@
     if (isFeaturedGvcn) {
       const pill = document.createElement('div');
       pill.className = 'gvcn-pill';
-      pill.textContent = 'GVCN';
+      pill.textContent = 'GIÁO VIÊN CHỦ NHIỆM';
       outer.appendChild(pill);
     }
 
@@ -418,8 +439,13 @@
     document.getElementById('inputYearRange').value = state.yearRange;
     document.getElementById('inputRibbonTitle').value = state.ribbonTitle;
     document.getElementById('inputSubtitle').value = state.subtitle;
+    document.getElementById('inputHonorQuote').value = state.honorQuote;
+    document.getElementById('inputClassInfoTitle').value = state.classInfoTitle;
+    document.getElementById('inputClassInfoSub').value = state.classInfoSub;
     document.getElementById('inputFooterMain').value = state.footerMain;
     document.getElementById('inputFooterSub').value = state.footerSub;
+    document.getElementById('sliderSchoolBgOpacity').value = state.schoolBgOpacity;
+    document.getElementById('valSchoolBgOpacity').textContent = `${Math.round(state.schoolBgOpacity * 100)}%`;
 
     // Sync school logo preview
     const logoPreview = document.getElementById('schoolLogoPreview');
@@ -437,6 +463,7 @@
       c.classList.toggle('active', c.dataset.theme === state.theme);
     });
     document.getElementById('chkFeatureGvcn').checked = state.featureGvcn;
+    document.getElementById('chkShowHonorWings').checked = state.showHonorWings;
     document.getElementById('chkShowLabels').checked = state.showLabels;
     document.getElementById('chkShowOrnaments').checked = state.showOrnaments;
     document.querySelectorAll('[data-frame]').forEach((b) => {
@@ -850,8 +877,36 @@
     bindText('inputYearRange', 'yearRange');
     bindText('inputRibbonTitle', 'ribbonTitle');
     bindText('inputSubtitle', 'subtitle');
+    bindText('inputHonorQuote', 'honorQuote');
+    bindText('inputClassInfoTitle', 'classInfoTitle');
+    bindText('inputClassInfoSub', 'classInfoSub');
     bindText('inputFooterMain', 'footerMain');
     bindText('inputFooterSub', 'footerSub');
+
+    // Optional school background photo
+    const schoolBgInput = document.getElementById('schoolBgInput');
+    document.getElementById('btnUploadSchoolBg').addEventListener('click', () => schoolBgInput.click());
+    schoolBgInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      state.schoolBgPhoto = await readFileAsDataUrl(file);
+      schoolBgInput.value = '';
+      renderPoster();
+      scheduleSave();
+      showToast('Đã thêm ảnh nền mờ của trường!');
+    });
+    document.getElementById('btnClearSchoolBg').addEventListener('click', () => {
+      state.schoolBgPhoto = null;
+      renderPoster();
+      scheduleSave();
+      showToast('Đã gỡ ảnh nền trường');
+    });
+    document.getElementById('sliderSchoolBgOpacity').addEventListener('input', (e) => {
+      state.schoolBgOpacity = Number(e.target.value);
+      document.getElementById('valSchoolBgOpacity').textContent = `${Math.round(state.schoolBgOpacity * 100)}%`;
+      renderPoster();
+      scheduleSave();
+    });
 
     // Theme & layout controls
     document.querySelectorAll('.theme-card').forEach((card) => {
@@ -864,6 +919,12 @@
 
     document.getElementById('chkFeatureGvcn').addEventListener('change', (e) => {
       state.featureGvcn = e.target.checked;
+      renderPoster();
+      scheduleSave();
+    });
+
+    document.getElementById('chkShowHonorWings').addEventListener('change', (e) => {
+      state.showHonorWings = e.target.checked;
       renderPoster();
       scheduleSave();
     });

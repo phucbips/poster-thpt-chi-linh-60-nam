@@ -1,7 +1,8 @@
 /**
- * High-Resolution Canvas 2D Poster Exporter
+ * High-Resolution Canvas 2D Poster Exporter (v2)
  * Renders the exact live DOM layout of #posterArtboard at 1x, 2x, or 3x (up to 3600x5091px)
- * with 100% original un-distorted photos, crisp vector ornaments, and zero CORS issues.
+ * with 100% original un-distorted photos (upper-body auto-framing), heritage watermarks,
+ * honor wings, nameplate badges, V-cut ribbon, and zero CORS issues.
  */
 (function () {
   const THEME_PALETTES = {
@@ -19,9 +20,11 @@
       nameColor: '#4f1217',
       subColor: '#7c4c3c',
       ribbonType: 'gold',
-      ribbonText: '#4f0b11',
-      footerType: 'gold',
-      footerText: '#4f0b11',
+      ribbonText: '#4c0910',
+      tailTop: '#b8852b',
+      tailBot: '#8f6218',
+      footerType: 'crimson',
+      footerText: '#fae6b1',
     },
     crimson: {
       bgTop: '#7e141c',
@@ -37,9 +40,11 @@
       nameColor: '#fff3d2',
       subColor: '#e6c687',
       ribbonType: 'gold',
-      ribbonText: '#4f0b11',
+      ribbonText: '#4c0910',
+      tailTop: '#b8852b',
+      tailBot: '#8f6218',
       footerType: 'gold',
-      footerText: '#4f0b11',
+      footerText: '#4c0910',
     },
     editorial: {
       bgTop: '#fdfcf9',
@@ -56,6 +61,8 @@
       subColor: '#775d52',
       ribbonType: 'solid',
       ribbonText: '#fdf8ee',
+      tailTop: '#540d14',
+      tailBot: '#3d080d',
       footerType: 'lines',
       footerText: '#7a1822',
     },
@@ -93,7 +100,6 @@
       traceRoundedRect(ctx, x, y, w, h, 14);
       return;
     }
-    // Classical arch: border-radius: 50% 50% 10px 10px / 22% 22% 10px 10px
     const rxTop = w * 0.5;
     const ryTop = h * 0.22;
     const rBot = 10;
@@ -107,6 +113,10 @@
     ctx.closePath();
   }
 
+  /**
+   * Matches CSS: object-fit: cover; object-position: center 20%;
+   * transform-origin: center 20%; transform: translate(panX%, panY%) scale(zoom);
+   */
   function drawCoverImage(ctx, img, x, y, w, h, zoom, panX, panY) {
     const imgRatio = img.naturalWidth / img.naturalHeight;
     const boxRatio = w / h;
@@ -119,13 +129,18 @@
       drawH = w / imgRatio;
     }
 
-    const cx = x + w / 2;
-    const cy = y + h / 2;
+    // Object-position: center (0.5) horizontally, 20% (0.2) vertically
+    const imgLeft = x + (w - drawW) * 0.5;
+    const imgTop = y + (h - drawH) * 0.2;
+
+    // Transform origin: center (0.5) horizontally, 20% (0.2) vertically of the box
+    const ox = x + w * 0.5;
+    const oy = y + h * 0.2;
 
     ctx.save();
-    ctx.translate(cx + (panX / 100) * w, cy + (panY / 100) * h);
+    ctx.translate(ox + (panX / 100) * w, oy + (panY / 100) * h);
     ctx.scale(zoom, zoom);
-    ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+    ctx.drawImage(img, imgLeft - ox, imgTop - oy, drawW, drawH);
     ctx.restore();
   }
 
@@ -149,30 +164,109 @@
     ctx.restore();
   }
 
+  function drawFadedSchoolBg(ctx, img, logicalW, logicalH, opacity) {
+    const bgH = Math.round(logicalH * 0.58);
+    const off = document.createElement('canvas');
+    off.width = logicalW;
+    off.height = bgH;
+    const octx = off.getContext('2d');
+
+    // Cover draw centered at 35% vertically
+    const imgRatio = img.naturalWidth / img.naturalHeight;
+    const boxRatio = logicalW / bgH;
+    let dw, dh;
+    if (imgRatio > boxRatio) {
+      dh = bgH;
+      dw = bgH * imgRatio;
+    } else {
+      dw = logicalW;
+      dh = logicalW / imgRatio;
+    }
+    octx.filter = 'sepia(0.25) contrast(1.05)';
+    octx.drawImage(img, (logicalW - dw) * 0.5, (bgH - dh) * 0.35, dw, dh);
+    octx.filter = 'none';
+
+    // Apply soft bottom fade mask
+    octx.globalCompositeOperation = 'destination-in';
+    const maskGrad = octx.createLinearGradient(0, 0, 0, bgH);
+    maskGrad.addColorStop(0, 'rgba(0,0,0,1)');
+    maskGrad.addColorStop(0.35, 'rgba(0,0,0,1)');
+    maskGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    octx.fillStyle = maskGrad;
+    octx.fillRect(0, 0, logicalW, bgH);
+
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    ctx.drawImage(off, 0, 0, logicalW, bgH);
+    ctx.restore();
+  }
+
+  function drawHeritageWatermark(ctx, logicalW, gold) {
+    ctx.save();
+    ctx.translate(logicalW / 2, 190);
+    ctx.strokeStyle = gold;
+    ctx.globalAlpha = 0.14;
+
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([4, 6]);
+    ctx.beginPath();
+    ctx.arc(0, 0, 260, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 230, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.lineWidth = 1;
+    ctx.setLineDash([2, 8]);
+    ctx.beginPath();
+    ctx.arc(0, 0, 190, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 145, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.globalAlpha = 0.09;
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * 210, Math.sin(a) * 210);
+      ctx.lineTo(Math.cos(a) * 280, Math.sin(a) * 280);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   function drawCornerOrnaments(ctx, W, H, gold) {
     const drawOne = (sx, sy, tx, ty) => {
       ctx.save();
       ctx.translate(tx, ty);
       ctx.scale(sx, sy);
       ctx.strokeStyle = gold;
-      ctx.globalAlpha = 0.55;
-      ctx.lineWidth = 1.8;
+      ctx.globalAlpha = 0.72;
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(42, 120);
-      ctx.lineTo(42, 42);
-      ctx.lineTo(120, 42);
+      ctx.moveTo(40, 122);
+      ctx.lineTo(40, 40);
+      ctx.lineTo(122, 40);
       ctx.stroke();
 
-      ctx.lineWidth = 1;
+      ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.moveTo(52, 108);
-      ctx.lineTo(52, 52);
-      ctx.lineTo(108, 52);
+      ctx.moveTo(50, 108);
+      ctx.lineTo(50, 50);
+      ctx.lineTo(108, 50);
       ctx.stroke();
 
       ctx.fillStyle = gold;
       ctx.beginPath();
-      ctx.arc(52, 52, 3.5, 0, Math.PI * 2);
+      ctx.arc(50, 50, 4, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     };
@@ -188,16 +282,16 @@
     ctx.translate(flipX ? x + width : x, y);
     ctx.scale((flipX ? -1 : 1) * (width / 180), height / 120);
     ctx.strokeStyle = gold;
-    ctx.globalAlpha = 0.34;
+    ctx.globalAlpha = 0.52;
 
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.moveTo(90, 18);
     ctx.bezierCurveTo(75, 45, 72, 78, 90, 104);
     ctx.bezierCurveTo(108, 78, 105, 45, 90, 18);
     ctx.stroke();
 
-    ctx.lineWidth = 1.4;
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.moveTo(90, 104);
     ctx.bezierCurveTo(62, 88, 48, 64, 56, 36);
@@ -210,8 +304,8 @@
     ctx.bezierCurveTo(106, 52, 96, 74, 90, 104);
     ctx.stroke();
 
-    ctx.globalAlpha = 0.27;
-    ctx.lineWidth = 1.2;
+    ctx.globalAlpha = 0.44;
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.moveTo(90, 104);
     ctx.bezierCurveTo(50, 98, 26, 82, 22, 58);
@@ -237,11 +331,10 @@
     ctx.translate(cx, cy);
     ctx.scale(s, s);
 
-    // Shadow
     ctx.save();
     ctx.shadowColor = 'rgba(0,0,0,0.18)';
-    ctx.shadowBlur = 10;
-    ctx.shadowOffsetY = 4;
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 5;
 
     const crimson = ctx.createLinearGradient(0, -64, 0, 64);
     crimson.addColorStop(0, '#a81d25');
@@ -261,7 +354,6 @@
     ctx.stroke();
     ctx.restore();
 
-    // Inner dashed ring
     ctx.save();
     ctx.beginPath();
     ctx.arc(0, 0, 57, 0, Math.PI * 2);
@@ -272,7 +364,6 @@
     ctx.stroke();
     ctx.restore();
 
-    // Text: 60
     const goldText = ctx.createLinearGradient(-30, -35, 30, 15);
     goldText.addColorStop(0, '#f6df9d');
     goldText.addColorStop(0.5, '#d4a348');
@@ -283,17 +374,50 @@
     ctx.textBaseline = 'alphabetic';
     ctx.fillText('60', 0, 6);
 
-    // Text: NĂM
     ctx.fillStyle = '#fdf6e7';
     ctx.font = '700 13.5px "Be Vietnam Pro", sans-serif';
     ctx.fillText('N Ă M', 0, 29);
 
-    // Text: 1965 – 2025
     ctx.fillStyle = '#f3d88e';
     ctx.font = '600 9.5px "Be Vietnam Pro", sans-serif';
     ctx.fillText('1965 – 2025', 0, 45);
 
     ctx.restore();
+  }
+
+  function drawWrappedText(ctx, text, cx, cy, maxWidth, lineHeight) {
+    const words = text.split(/\s+/);
+    const lines = [];
+    let current = '';
+    for (const word of words) {
+      const test = current ? current + ' ' + word : word;
+      if (ctx.measureText(test).width > maxWidth && current) {
+        lines.push(current);
+        current = word;
+      } else {
+        current = test;
+      }
+    }
+    if (current) lines.push(current);
+    const totalH = lines.length * lineHeight;
+    let y = cy - totalH / 2 + lineHeight / 2;
+    for (const line of lines) {
+      ctx.fillText(line, cx, y);
+      y += lineHeight;
+    }
+  }
+
+  function drawFadeRule(ctx, x1, x2, y, gold) {
+    const g = ctx.createLinearGradient(x1, y, x2, y);
+    g.addColorStop(0, 'rgba(198,147,53,0)');
+    g.addColorStop(0.5, gold);
+    g.addColorStop(1, 'rgba(198,147,53,0)');
+    ctx.strokeStyle = g;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(x1, y);
+    ctx.lineTo(x2, y);
+    ctx.stroke();
   }
 
   function getRelativeRect(el, artboardRect, scale) {
@@ -324,6 +448,7 @@
     ctx.imageSmoothingQuality = 'high';
 
     const palette = THEME_PALETTES[state.theme] || THEME_PALETTES.heritage;
+    const isSquare = state.ratio === '1:1';
 
     // 1. Background radial gradient
     const bgGrad = ctx.createRadialGradient(
@@ -339,6 +464,14 @@
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, logicalW, logicalH);
 
+    // Optional faded real school photo background
+    if (state.schoolBgPhoto) {
+      const bgImg = await loadImage(state.schoolBgPhoto);
+      if (bgImg) {
+        drawFadedSchoolBg(ctx, bgImg, logicalW, logicalH, state.schoolBgOpacity || 0.11);
+      }
+    }
+
     // Subtle corner warm glows
     const drawGlow = (gx, gy, gr, color) => {
       const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr);
@@ -347,26 +480,30 @@
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, logicalW, logicalH);
     };
-    drawGlow(logicalW * 0.12, logicalH * 0.12, 420, 'rgba(198,147,53,0.14)');
-    drawGlow(logicalW * 0.88, logicalH * 0.12, 420, 'rgba(198,147,53,0.14)');
-    drawGlow(logicalW * 0.5, logicalH, 520, 'rgba(142,24,32,0.08)');
+    drawGlow(logicalW * 0.12, logicalH * 0.1, 440, 'rgba(198,147,53,0.16)');
+    drawGlow(logicalW * 0.88, logicalH * 0.1, 440, 'rgba(198,147,53,0.16)');
+    drawGlow(logicalW * 0.5, logicalH, 540, 'rgba(142,24,32,0.09)');
 
-    // 2. Outer & inner gold borders
+    // 2. Heritage medallion watermark, borders, corners & lotus
+    if (state.showOrnaments) {
+      drawHeritageWatermark(ctx, logicalW, palette.gold);
+    }
+
     ctx.strokeStyle = palette.gold;
-    ctx.lineWidth = 2.5;
-    ctx.strokeRect(22, 22, logicalW - 44, logicalH - 44);
+    ctx.lineWidth = 2.8;
+    ctx.strokeRect(18, 18, logicalW - 36, logicalH - 36);
 
     ctx.save();
     ctx.strokeStyle = palette.gold;
-    ctx.globalAlpha = 0.55;
-    ctx.lineWidth = 1;
-    ctx.strokeRect(32, 32, logicalW - 64, logicalH - 64);
+    ctx.globalAlpha = 0.6;
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(28, 28, logicalW - 56, logicalH - 56);
     ctx.restore();
 
     if (state.showOrnaments) {
       drawCornerOrnaments(ctx, logicalW, logicalH, palette.gold);
-      drawLotus(ctx, 38, logicalH - 36 - 96, 145, 96, palette.gold, false);
-      drawLotus(ctx, logicalW - 38 - 145, logicalH - 36 - 96, 145, 96, palette.gold, true);
+      drawLotus(ctx, 34, logicalH - 30 - 104, 156, 104, palette.gold, false);
+      drawLotus(ctx, logicalW - 34 - 156, logicalH - 30 - 104, 156, 104, palette.gold, true);
     }
 
     // 3. School Logo (Left)
@@ -379,9 +516,9 @@
       const cy = logoRect.y + logoRect.h / 2;
       const rad = Math.min(logoRect.w, logoRect.h) / 2;
       ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,0.14)';
-      ctx.shadowBlur = 14;
-      ctx.shadowOffsetY = 4;
+      ctx.shadowColor = 'rgba(0,0,0,0.16)';
+      ctx.shadowBlur = 16;
+      ctx.shadowOffsetY = 5;
       ctx.beginPath();
       ctx.arc(cx, cy, rad, 0, Math.PI * 2);
       ctx.fillStyle = '#ffffff';
@@ -409,10 +546,10 @@
         ctx.fillStyle = '#8e1820';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.font = '800 13px "Be Vietnam Pro", sans-serif';
+        ctx.font = '800 14px "Be Vietnam Pro", sans-serif';
         ctx.fillText('LOGO', cx, cy - 8);
-        ctx.font = '600 9.5px "Be Vietnam Pro", sans-serif';
-        ctx.fillText('THPT CHÍ LINH', cx, cy + 8);
+        ctx.font = '600 10px "Be Vietnam Pro", sans-serif';
+        ctx.fillText('THPT CHÍ LINH', cx, cy + 9);
       }
       ctx.restore();
     } else if (schoolLogoImg) {
@@ -434,64 +571,79 @@
     // 5. Header Center Text
     const topTitleEl = document.getElementById('posterTopTitle');
     const topTitleRect = getRelativeRect(topTitleEl, artboardRect, previewScale);
-    const isSquare = state.ratio === '1:1';
     ctx.fillStyle = palette.primary;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = `800 ${isSquare ? 22 : 25}px "Be Vietnam Pro", sans-serif`;
+    ctx.font = `800 ${isSquare ? 21 : 24}px "Be Vietnam Pro", sans-serif`;
     ctx.fillText(state.topTitle.toUpperCase(), topTitleRect.x + topTitleRect.w / 2, topTitleRect.y + topTitleRect.h / 2, topTitleRect.w + 20);
 
     const yearEl = document.getElementById('posterYearRange');
     const yearRect = getRelativeRect(yearEl, artboardRect, previewScale);
     const yearCy = yearRect.y + yearRect.h / 2;
-    ctx.font = `800 ${isSquare ? 38 : 46}px "Playfair Display", Georgia, serif`;
+    ctx.font = `800 ${isSquare ? 42 : 54}px "Playfair Display", Georgia, serif`;
     ctx.fillStyle = palette.primary;
-    ctx.fillText(state.yearRange, yearRect.x + yearRect.w / 2, yearCy + 2);
+    ctx.fillText(state.yearRange, yearRect.x + yearRect.w / 2, yearCy + 3);
 
-    // Year ornament lines
-    const lineW = 72;
-    const drawLine = (lx1, lx2) => {
-      const lg = ctx.createLinearGradient(lx1, yearCy, lx2, yearCy);
-      lg.addColorStop(0, 'rgba(198,147,53,0)');
-      lg.addColorStop(0.5, palette.gold);
-      lg.addColorStop(1, 'rgba(198,147,53,0)');
-      ctx.strokeStyle = lg;
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(lx1, yearCy);
-      ctx.lineTo(lx2, yearCy);
-      ctx.stroke();
-    };
-    drawLine(yearRect.x - 16 - lineW, yearRect.x - 16);
-    drawLine(yearRect.x + yearRect.w + 16, yearRect.x + yearRect.w + 16 + lineW);
+    drawFadeRule(ctx, yearRect.x - 18 - 84, yearRect.x - 18, yearCy, palette.gold);
+    drawFadeRule(ctx, yearRect.x + yearRect.w + 18, yearRect.x + yearRect.w + 18 + 84, yearCy, palette.gold);
 
-    // 6. Main Ribbon Banner & Subtitle
+    // 6. Main Ribbon Banner with Swallowtail V-cut Wings & Subtitle
+    const leftTailEl = document.querySelector('.ribbon-tail-left');
+    const rightTailEl = document.querySelector('.ribbon-tail-right');
     const ribbonEl = document.querySelector('.poster-ribbon');
     const ribbonRect = getRelativeRect(ribbonEl, artboardRect, previewScale);
+
+    if (leftTailEl && rightTailEl) {
+      const lt = getRelativeRect(leftTailEl, artboardRect, previewScale);
+      const rt = getRelativeRect(rightTailEl, artboardRect, previewScale);
+      const tailGrad = ctx.createLinearGradient(0, lt.y, 0, lt.y + lt.h);
+      tailGrad.addColorStop(0, palette.tailTop);
+      tailGrad.addColorStop(1, palette.tailBot);
+
+      ctx.fillStyle = tailGrad;
+      ctx.beginPath();
+      ctx.moveTo(lt.x, lt.y);
+      ctx.lineTo(lt.x + lt.w, lt.y);
+      ctx.lineTo(lt.x + lt.w, lt.y + lt.h);
+      ctx.lineTo(lt.x, lt.y + lt.h);
+      ctx.lineTo(lt.x + lt.w * 0.34, lt.y + lt.h * 0.5);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(rt.x, rt.y);
+      ctx.lineTo(rt.x + rt.w, rt.y);
+      ctx.lineTo(rt.x + rt.w * 0.66, rt.y + rt.h * 0.5);
+      ctx.lineTo(rt.x + rt.w, rt.y + rt.h);
+      ctx.lineTo(rt.x, rt.y + rt.h);
+      ctx.closePath();
+      ctx.fill();
+    }
+
     ctx.save();
-    ctx.shadowColor = 'rgba(82,34,10,0.18)';
-    ctx.shadowBlur = 16;
+    ctx.shadowColor = 'rgba(82,34,10,0.2)';
+    ctx.shadowBlur = 18;
     ctx.shadowOffsetY = 6;
-    traceRoundedRect(ctx, ribbonRect.x, ribbonRect.y, ribbonRect.w, ribbonRect.h, 6);
+    traceRoundedRect(ctx, ribbonRect.x, ribbonRect.y, ribbonRect.w, ribbonRect.h, 5);
     if (palette.ribbonType === 'solid') {
       ctx.fillStyle = palette.primary;
     } else {
       const rg = ctx.createLinearGradient(0, ribbonRect.y, 0, ribbonRect.y + ribbonRect.h);
-      rg.addColorStop(0, '#f3da97');
+      rg.addColorStop(0, '#f5de9e');
       rg.addColorStop(0.52, '#d4a348');
-      rg.addColorStop(1, '#b9852c');
+      rg.addColorStop(1, '#b78229');
       ctx.fillStyle = rg;
     }
     ctx.fill();
     ctx.lineWidth = 1.5;
-    ctx.strokeStyle = palette.ribbonType === 'solid' ? palette.gold : '#f7e6b2';
+    ctx.strokeStyle = palette.ribbonType === 'solid' ? palette.gold : '#faecc0';
     ctx.stroke();
     ctx.restore();
 
     ctx.fillStyle = palette.ribbonText;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = `800 ${isSquare ? 26 : 32}px "Be Vietnam Pro", sans-serif`;
+    ctx.font = `800 ${isSquare ? 25 : 31}px "Be Vietnam Pro", sans-serif`;
     ctx.fillText(
       state.ribbonTitle.toUpperCase(),
       ribbonRect.x + ribbonRect.w / 2,
@@ -502,16 +654,61 @@
     const subtitleEl = document.getElementById('posterSubtitle');
     const subtitleRect = getRelativeRect(subtitleEl, artboardRect, previewScale);
     ctx.fillStyle = palette.mutedInk;
-    ctx.font = `italic 600 ${isSquare ? 20 : 24}px "Playfair Display", Georgia, serif`;
+    ctx.font = `italic 600 ${isSquare ? 19 : 23}px "Playfair Display", Georgia, serif`;
     ctx.fillText(state.subtitle, subtitleRect.x + subtitleRect.w / 2, subtitleRect.y + subtitleRect.h / 2);
 
-    // 7. Portraits
+    // 7. Honor Wings (Left Quote & Right Class Info) when enabled
+    if (state.featureGvcn && state.showHonorWings) {
+      const leftWing = document.getElementById('honorWingLeft');
+      const rightWing = document.getElementById('honorWingRight');
+      const quoteEl = document.getElementById('posterHonorQuote');
+      const classTitleEl = document.getElementById('posterClassInfoTitle');
+      const classSubEl = document.getElementById('posterClassInfoSub');
+
+      if (leftWing && quoteEl && state.honorQuote.trim()) {
+        const lwRect = getRelativeRect(leftWing, artboardRect, previewScale);
+        const qRect = getRelativeRect(quoteEl, artboardRect, previewScale);
+        const cx = lwRect.x + lwRect.w / 2;
+        drawFadeRule(ctx, cx - 65, cx + 65, qRect.y - 11, palette.gold);
+        ctx.fillStyle = palette.mutedInk;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const qSize = isSquare ? 17.5 : 21;
+        ctx.font = `italic 600 ${qSize}px "Playfair Display", Georgia, serif`;
+        drawWrappedText(ctx, state.honorQuote, cx, qRect.y + qRect.h / 2, lwRect.w - 28, qSize * 1.38);
+        drawFadeRule(ctx, cx - 65, cx + 65, qRect.y + qRect.h + 11, palette.gold);
+      }
+
+      if (rightWing && classTitleEl) {
+        const rwRect = getRelativeRect(rightWing, artboardRect, previewScale);
+        const ctRect = getRelativeRect(classTitleEl, artboardRect, previewScale);
+        const csRect = getRelativeRect(classSubEl, artboardRect, previewScale);
+        const cx = rwRect.x + rwRect.w / 2;
+        drawFadeRule(ctx, cx - 65, cx + 65, ctRect.y - 11, palette.gold);
+
+        ctx.fillStyle = palette.primary;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `800 ${isSquare ? 17 : 20}px "Be Vietnam Pro", sans-serif`;
+        ctx.fillText(state.classInfoTitle.toUpperCase(), cx, ctRect.y + ctRect.h / 2, rwRect.w - 20);
+
+        if (state.classInfoSub.trim()) {
+          ctx.fillStyle = palette.mutedInk;
+          ctx.font = `italic 600 ${isSquare ? 15.5 : 18}px "Playfair Display", Georgia, serif`;
+          ctx.fillText(state.classInfoSub, cx, csRect.y + csRect.h / 2, rwRect.w - 20);
+        }
+        drawFadeRule(ctx, cx - 65, cx + 65, csRect.y + csRect.h + 11, palette.gold);
+      }
+    }
+
+    // 8. Portraits & Cream-Gold Nameplate Badges
     const cardEls = Array.from(artboard.querySelectorAll('.portrait-card'));
     for (const cardEl of cardEls) {
       const id = cardEl.dataset.teacherId;
       const teacher = state.teachers.find((t) => t.id === id);
       if (!teacher) continue;
 
+      const isGvcn = cardEl.classList.contains('is-gvcn');
       const outerEl = cardEl.querySelector('.portrait-frame-outer');
       const innerEl = cardEl.querySelector('.portrait-frame-inner');
       const outerRect = getRelativeRect(outerEl, artboardRect, previewScale);
@@ -519,9 +716,9 @@
 
       // Gold outer frame with shadow
       ctx.save();
-      ctx.shadowColor = cardEl.classList.contains('is-gvcn') ? 'rgba(105,18,24,0.24)' : 'rgba(45,18,10,0.18)';
-      ctx.shadowBlur = cardEl.classList.contains('is-gvcn') ? 22 : 15;
-      ctx.shadowOffsetY = 6;
+      ctx.shadowColor = isGvcn ? 'rgba(105,18,24,0.26)' : 'rgba(45,18,10,0.2)';
+      ctx.shadowBlur = isGvcn ? 26 : 16;
+      ctx.shadowOffsetY = 7;
       traceFramePath(ctx, outerRect.x, outerRect.y, outerRect.w, outerRect.h, state.frameStyle);
       const fg = ctx.createLinearGradient(outerRect.x, outerRect.y, outerRect.x + outerRect.w, outerRect.y + outerRect.h);
       fg.addColorStop(0, palette.goldLight);
@@ -531,7 +728,7 @@
       ctx.fill();
       ctx.restore();
 
-      // Inner clipped photo
+      // Inner clipped photo (upper-body auto-framed!)
       ctx.save();
       traceFramePath(ctx, innerRect.x, innerRect.y, innerRect.w, innerRect.h, state.frameStyle);
       ctx.fillStyle = palette.cardBg;
@@ -544,7 +741,6 @@
           drawCoverImage(ctx, img, innerRect.x, innerRect.y, innerRect.w, innerRect.h, teacher.zoom, teacher.panX, teacher.panY);
         }
       } else {
-        // Subtle placeholder if user exports before uploading a slot
         ctx.fillStyle = palette.mutedInk;
         ctx.globalAlpha = 0.45;
         ctx.textAlign = 'center';
@@ -554,14 +750,14 @@
       }
       ctx.restore();
 
-      // GVCN Pill if present
+      // GVCN Pill
       const pillEl = cardEl.querySelector('.gvcn-pill');
       if (pillEl) {
         const pillRect = getRelativeRect(pillEl, artboardRect, previewScale);
         ctx.save();
-        ctx.shadowColor = 'rgba(0,0,0,0.22)';
-        ctx.shadowBlur = 6;
-        ctx.shadowOffsetY = 2;
+        ctx.shadowColor = 'rgba(0,0,0,0.24)';
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 3;
         traceRoundedRect(ctx, pillRect.x, pillRect.y, pillRect.w, pillRect.h, pillRect.h / 2);
         const pg = ctx.createLinearGradient(0, pillRect.y, 0, pillRect.y + pillRect.h);
         pg.addColorStop(0, '#9d1c24');
@@ -576,36 +772,50 @@
         ctx.fillStyle = '#fce7b2';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.font = '800 11px "Be Vietnam Pro", sans-serif';
-        ctx.fillText('GVCN', pillRect.x + pillRect.w / 2, pillRect.y + pillRect.h / 2 + 0.5);
+        ctx.font = '800 11.5px "Be Vietnam Pro", sans-serif';
+        ctx.fillText('GIÁO VIÊN CHỦ NHIỆM', pillRect.x + pillRect.w / 2, pillRect.y + pillRect.h / 2 + 0.5);
       }
 
-      // Labels below frame
+      // Nameplate Badge below frame
       if (state.showLabels) {
+        const labelEl = cardEl.querySelector('.portrait-label');
         const nameEl = cardEl.querySelector('.portrait-name');
         const subEl = cardEl.querySelector('.portrait-subject');
+        if (labelEl) {
+          const lr = getRelativeRect(labelEl, artboardRect, previewScale);
+          ctx.save();
+          ctx.shadowColor = 'rgba(45,18,10,0.14)';
+          ctx.shadowBlur = 8;
+          ctx.shadowOffsetY = 3;
+          traceRoundedRect(ctx, lr.x, lr.y, lr.w, lr.h, 7);
+          ctx.fillStyle = palette.cardBg;
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = palette.gold;
+          ctx.stroke();
+          ctx.restore();
+        }
         if (nameEl && teacher.name.trim()) {
           const nr = getRelativeRect(nameEl, artboardRect, previewScale);
-          const isGvcn = cardEl.classList.contains('is-gvcn');
           ctx.fillStyle = palette.nameColor;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          const fontSize = isGvcn ? (isSquare ? 15 : 17) : isSquare ? 13.5 : 15.5;
+          const fontSize = isGvcn ? (isSquare ? 15.5 : 18.5) : isSquare ? 14.5 : 16.5;
           ctx.font = `700 ${fontSize}px "Be Vietnam Pro", sans-serif`;
-          ctx.fillText(teacher.name, nr.x + nr.w / 2, nr.y + nr.h / 2, nr.w + 10);
+          ctx.fillText(teacher.name, nr.x + nr.w / 2, nr.y + nr.h / 2, nr.w - 4);
         }
         if (subEl && teacher.subject.trim()) {
           const sr = getRelativeRect(subEl, artboardRect, previewScale);
           ctx.fillStyle = palette.subColor;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.font = `500 ${isSquare ? 11 : 12.5}px "Be Vietnam Pro", sans-serif`;
-          ctx.fillText(teacher.subject, sr.x + sr.w / 2, sr.y + sr.h / 2, sr.w + 10);
+          ctx.font = `600 ${isSquare ? 11.5 : 13}px "Be Vietnam Pro", sans-serif`;
+          ctx.fillText(teacher.subject, sr.x + sr.w / 2, sr.y + sr.h / 2, sr.w - 4);
         }
       }
     }
 
-    // 8. Footer Bar & Signature
+    // 9. Footer Bar & Signature
     const footerBarEl = document.querySelector('.footer-bar');
     const footerBarRect = getRelativeRect(footerBarEl, artboardRect, previewScale);
     if (palette.footerType === 'lines') {
@@ -619,17 +829,22 @@
       ctx.stroke();
     } else {
       ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,0.14)';
-      ctx.shadowBlur = 10;
-      ctx.shadowOffsetY = 3;
-      traceRoundedRect(ctx, footerBarRect.x, footerBarRect.y, footerBarRect.w, footerBarRect.h, 5);
+      ctx.shadowColor = 'rgba(60,10,15,0.22)';
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 4;
+      traceRoundedRect(ctx, footerBarRect.x, footerBarRect.y, footerBarRect.w, footerBarRect.h, 6);
       const bg = ctx.createLinearGradient(0, footerBarRect.y, 0, footerBarRect.y + footerBarRect.h);
-      bg.addColorStop(0, '#f1d794');
-      bg.addColorStop(1, '#cf9d42');
+      if (palette.footerType === 'crimson') {
+        bg.addColorStop(0, '#9d1a22');
+        bg.addColorStop(1, '#6d0e15');
+      } else {
+        bg.addColorStop(0, '#f3da97');
+        bg.addColorStop(1, '#cf9d42');
+      }
       ctx.fillStyle = bg;
       ctx.fill();
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = '#f7e7b9';
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = palette.footerType === 'crimson' ? palette.goldLight : '#fae9ba';
       ctx.stroke();
       ctx.restore();
     }
@@ -637,18 +852,18 @@
     ctx.fillStyle = palette.footerText;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = `800 ${isSquare ? 15 : 17}px "Be Vietnam Pro", sans-serif`;
+    ctx.font = `800 ${isSquare ? 15.5 : 18}px "Be Vietnam Pro", sans-serif`;
     ctx.fillText(
       state.footerMain.toUpperCase(),
       footerBarRect.x + footerBarRect.w / 2,
       footerBarRect.y + footerBarRect.h / 2 + 0.5,
-      footerBarRect.w - 20
+      footerBarRect.w - 24
     );
 
     const footerSubEl = document.getElementById('posterFooterSub');
     const footerSubRect = getRelativeRect(footerSubEl, artboardRect, previewScale);
     ctx.fillStyle = palette.primary;
-    ctx.font = `700 ${isSquare ? 14 : 16}px "Be Vietnam Pro", sans-serif`;
+    ctx.font = `800 ${isSquare ? 14.5 : 17}px "Be Vietnam Pro", sans-serif`;
     ctx.fillText(
       state.footerSub.toUpperCase(),
       footerSubRect.x + footerSubRect.w / 2,
