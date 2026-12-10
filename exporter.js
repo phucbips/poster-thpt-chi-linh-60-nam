@@ -201,17 +201,18 @@
     ctx.restore();
   }
 
-  async function drawBronzeDrumSvg(ctx, logicalW, logicalH, color, opacity) {
-    if (!window.BronzeDrum) return;
-    const innerW = logicalW - 56;
-    const innerH = logicalH - 56;
-    const svgStr = window.BronzeDrum.buildSvg(innerW, innerH, color);
-    const dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
-    const img = await loadImage(dataUrl);
-    if (!img) return;
+  async function drawBronzeDrumImage(ctx, logicalW, logicalH, artboardRect, previewScale, state) {
+    const drumImgEl = document.getElementById('posterBronzeDrumImg');
+    if (!drumImgEl) return;
+    const drumImg = await loadImage(state.bronzeDrumCustom || 'assets/trong-dong-gold.png');
+    if (!drumImg) return;
+    const r = getRelativeRect(drumImgEl, artboardRect, previewScale);
     ctx.save();
-    ctx.globalAlpha = opacity;
-    ctx.drawImage(img, 28, 28, innerW, innerH);
+    ctx.beginPath();
+    ctx.rect(28, 28, logicalW - 56, logicalH - 56);
+    ctx.clip();
+    ctx.globalAlpha = state.bronzeDrumOpacity ?? 0.12;
+    ctx.drawImage(drumImg, r.x, r.y, r.w, r.h);
     ctx.restore();
   }
 
@@ -456,20 +457,9 @@
     drawGlow(logicalW * 0.88, logicalH * 0.1, 440, 'rgba(198,147,53,0.16)');
     drawGlow(logicalW * 0.5, logicalH, 540, 'rgba(142,24,32,0.09)');
 
-    // 2. Sweeping Dong Son Bronze Drum, borders, corners & lotus
+    // 2. Sweeping Dong Son Bronze Drum image, borders, corners & lotus
     if (state.showBronzeDrum) {
-      const drumColors = {
-        heritage: '#c99a3e',
-        crimson: '#e8c26c',
-        editorial: '#c29948',
-      };
-      await drawBronzeDrumSvg(
-        ctx,
-        logicalW,
-        logicalH,
-        drumColors[state.theme] || '#c99a3e',
-        state.bronzeDrumOpacity ?? 0.10
-      );
+      await drawBronzeDrumImage(ctx, logicalW, logicalH, artboardRect, previewScale, state);
     }
 
     ctx.strokeStyle = palette.gold;
@@ -785,7 +775,7 @@
           ctx.fillStyle = palette.nameColor;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          const fontSize = isGvcn ? (isSquare ? 15.5 : 18.5) : isSquare ? 14.5 : 16.5;
+          const fontSize = isGvcn ? (isSquare ? 15.5 : 18.5) : isSquare ? 14.5 : 15.5;
           ctx.font = `700 ${fontSize}px "Be Vietnam Pro", sans-serif`;
           ctx.fillText(teacher.name, nr.x + nr.w / 2, nr.y + nr.h / 2, nr.w - 4);
         }

@@ -958,10 +958,29 @@ input:focus-visible {
   z-index: 1;
 }
 
-.poster-bronze-drum svg {
-  display: block;
-  width: 100%;
-  height: 100%;
+.bronze-drum-img {
+  position: absolute;
+  width: 2420px;
+  height: 2420px;
+  left: -1240px;
+  bottom: -1240px;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.ratio-1-1 .bronze-drum-img {
+  width: 2040px;
+  height: 2040px;
+  left: -1040px;
+  bottom: -1040px;
+}
+
+.ratio-a3 .bronze-drum-img {
+  width: 2620px;
+  height: 2620px;
+  left: -1340px;
+  bottom: -1340px;
 }
 
 .poster-bronze-drum.hidden {
@@ -1425,7 +1444,7 @@ input:focus-visible {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 14px 26px;
+  gap: 14px 20px;
   width: 100%;
   margin: 0 auto;
 }
@@ -1439,11 +1458,12 @@ input:focus-visible {
 }
 
 .poster-teachers-grid.cols-5 {
-  max-width: 1060px;
+  max-width: 1080px;
+  gap: 14px 18px;
 }
 
 .ratio-1-1 .poster-teachers-grid {
-  gap: 10px 22px;
+  gap: 10px 16px;
 }
 
 .ratio-1-1 .poster-teachers-grid.cols-4 {
@@ -1455,15 +1475,21 @@ input:focus-visible {
 }
 
 .ratio-1-1 .poster-teachers-grid.cols-5 {
-  max-width: 980px;
+  max-width: 1030px;
+  gap: 10px 14px;
 }
 
 .ratio-a3 .poster-teachers-grid {
-  gap: 16px 26px;
+  gap: 16px 20px;
 }
 
 .ratio-a3 .poster-teachers-grid.cols-4 {
   max-width: 1030px;
+}
+
+.ratio-a3 .poster-teachers-grid.cols-5 {
+  max-width: 1090px;
+  gap: 18px 18px;
 }
 
 /* Teacher Card */
@@ -1490,16 +1516,16 @@ input:focus-visible {
 }
 
 .poster-teachers-grid.cols-5 .portrait-card {
-  width: 188px;
+  width: 196px;
 }
 
 .portrait-card.is-gvcn {
-  width: 250px;
+  width: 246px;
 }
 
 /* 1:1 Square sizing */
 .ratio-1-1 .portrait-card.is-gvcn {
-  width: 190px;
+  width: 186px;
 }
 
 .ratio-1-1 .poster-teachers-grid.cols-4 .portrait-card {
@@ -1511,16 +1537,20 @@ input:focus-visible {
 }
 
 .ratio-1-1 .poster-teachers-grid.cols-5 .portrait-card {
-  width: 172px;
+  width: 186px;
 }
 
 /* A3 generous 3:4 print sizing */
 .ratio-a3 .portrait-card.is-gvcn {
-  width: 262px;
+  width: 258px;
 }
 
 .ratio-a3 .poster-teachers-grid.cols-4 .portrait-card {
   width: 230px;
+}
+
+.ratio-a3 .poster-teachers-grid.cols-5 .portrait-card {
+  width: 202px;
 }
 
 .portrait-frame-outer {
@@ -1533,8 +1563,16 @@ input:focus-visible {
   transition: box-shadow 0.15s;
 }
 
+.poster-teachers-grid.cols-5 .portrait-frame-outer {
+  aspect-ratio: 4 / 4.15;
+}
+
 .ratio-1-1 .portrait-frame-outer {
   aspect-ratio: 4 / 3.22;
+}
+
+.ratio-1-1 .poster-teachers-grid.cols-5 .portrait-frame-outer {
+  aspect-ratio: 4 / 3.55;
 }
 
 .ratio-1-1 .portrait-card.is-gvcn .portrait-frame-outer {
@@ -1543,6 +1581,10 @@ input:focus-visible {
 
 .ratio-a3 .portrait-frame-outer {
   aspect-ratio: 4 / 4.25;
+}
+
+.ratio-a3 .poster-teachers-grid.cols-5 .portrait-frame-outer {
+  aspect-ratio: 4 / 4.45;
 }
 
 .ratio-a3 .portrait-card.is-gvcn .portrait-frame-outer {
@@ -1663,7 +1705,7 @@ input:focus-visible {
 
 .portrait-name {
   font-family: var(--font-sans);
-  font-size: 16.5px;
+  font-size: 15.5px;
   font-weight: 700;
   color: var(--p-name-color);
   line-height: 1.18;

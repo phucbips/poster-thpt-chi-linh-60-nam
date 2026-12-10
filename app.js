@@ -29,7 +29,7 @@
         panY: 0,
       },
     ];
-    for (let i = 1; i <= 12; i++) {
+    for (let i = 1; i <= 15; i++) {
       list.push({
         id: makeId(),
         name: `Thầy / Cô Bộ Môn ${i}`,
@@ -50,11 +50,12 @@
       ratio: '4:5',
       theme: 'heritage',
       frameStyle: 'arch',
-      columns: 4,
+      columns: 5,
       featureGvcn: true,
       showHonorWings: true,
       showBronzeDrum: true,
-      bronzeDrumOpacity: 0.10,
+      bronzeDrumOpacity: 0.12,
+      bronzeDrumCustom: null,
       showLabels: true,
       showOrnaments: true,
       topTitle: 'KỶ NIỆM 60 NĂM THÀNH LẬP TRƯỜNG THPT CHÍ LINH',
@@ -225,20 +226,17 @@
       .filter(Boolean)
       .join(' ');
 
-    // Large sweeping Dong Son Bronze Drum (warm antique gold)
+    // Large sweeping Dong Son Bronze Drum image (warm antique gold)
     const drumEl = document.getElementById('posterBronzeDrum');
-    const drumColors = {
-      heritage: '#c99a3e',
-      crimson: '#e8c26c',
-      editorial: '#c29948',
-    };
-    if (state.showBronzeDrum && window.BronzeDrum) {
+    const drumImgEl = document.getElementById('posterBronzeDrumImg');
+    if (state.showBronzeDrum) {
       drumEl.classList.remove('hidden');
-      drumEl.style.opacity = String(state.bronzeDrumOpacity ?? 0.10);
-      drumEl.innerHTML = window.BronzeDrum.buildSvg(dims.w - 56, dims.h - 56, drumColors[state.theme] || '#c99a3e');
+      drumEl.style.opacity = String(state.bronzeDrumOpacity ?? 0.12);
+      if (drumImgEl) {
+        drumImgEl.src = state.bronzeDrumCustom || 'assets/trong-dong-gold.png';
+      }
     } else {
       drumEl.classList.add('hidden');
-      drumEl.innerHTML = '';
     }
 
     // Update SVG ornament viewBox to match height
@@ -963,6 +961,26 @@
       const drumEl = document.getElementById('posterBronzeDrum');
       if (drumEl) drumEl.style.opacity = String(state.bronzeDrumOpacity);
       scheduleSave();
+    });
+
+    const customDrumInput = document.getElementById('customDrumInput');
+    document.getElementById('btnUploadCustomDrum').addEventListener('click', () => customDrumInput.click());
+    customDrumInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      state.bronzeDrumCustom = await readFileAsDataUrl(file);
+      state.showBronzeDrum = true;
+      customDrumInput.value = '';
+      renderAll();
+      scheduleSave();
+      showToast('Đã tải ảnh trống đồng riêng!');
+    });
+    document.getElementById('btnResetCustomDrum').addEventListener('click', () => {
+      state.bronzeDrumCustom = null;
+      state.showBronzeDrum = true;
+      renderAll();
+      scheduleSave();
+      showToast('Đã khôi phục ảnh Trống Đồng Ngọc Lũ chuẩn');
     });
 
     // Export / Import JSON draft backup
