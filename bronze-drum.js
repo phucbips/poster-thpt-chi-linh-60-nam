@@ -20,13 +20,27 @@
    */
   function buildSvg(w, h, color) {
     const strokeColor = color || '#c99a3e';
-    // Center anchored near bottom-left so the outer rim sweeps from left below subtitle
-    // across behind GVCN and lands near bottom-right next to the footer.
     const cx = -36;
     const cy = h + 28;
     const R = Math.min(w * 0.98, h * 0.785);
 
     const parts = [];
+
+    // Soft radial fade mask so the bronze drum melts gently into the parchment background
+    parts.push(`
+      <defs>
+        <radialGradient id="drumFadeGrad" cx="${fmt(cx)}" cy="${fmt(cy)}" r="${fmt(R * 1.04)}" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72"/>
+          <stop offset="68%" stop-color="#ffffff" stop-opacity="0.92"/>
+          <stop offset="92%" stop-color="#ffffff" stop-opacity="0.55"/>
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+        </radialGradient>
+        <mask id="drumSoftMask">
+          <rect x="0" y="0" width="${w}" height="${h}" fill="url(#drumFadeGrad)"/>
+        </mask>
+      </defs>
+      <g mask="url(#drumSoftMask)">
+    `);
 
     // Helper for full circles (clipped by SVG viewBox cleanly to the quarter-arc visible area)
     const circle = (r, sw, dash) =>
@@ -164,6 +178,7 @@
       parts.push(`<line x1="${fmt(x1)}" y1="${fmt(y1)}" x2="${fmt(x2)}" y2="${fmt(y2)}" stroke="${strokeColor}" stroke-width="1.4" opacity="0.78"/>`);
     }
 
+    parts.push(`</g>`);
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" preserveAspectRatio="none">${parts.join('')}</svg>`;
   }
 

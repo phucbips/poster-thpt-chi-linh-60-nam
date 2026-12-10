@@ -254,7 +254,7 @@
     ctx.translate(flipX ? x + width : x, y);
     ctx.scale((flipX ? -1 : 1) * (width / 180), height / 120);
     ctx.strokeStyle = gold;
-    ctx.globalAlpha = 0.52;
+    ctx.globalAlpha = 0.34;
 
     ctx.lineWidth = 1.8;
     ctx.beginPath();
@@ -468,7 +468,7 @@
         logicalW,
         logicalH,
         drumColors[state.theme] || '#c99a3e',
-        state.bronzeDrumOpacity ?? 0.19
+        state.bronzeDrumOpacity ?? 0.10
       );
     }
 
@@ -485,8 +485,10 @@
 
     if (state.showOrnaments) {
       drawCornerOrnaments(ctx, logicalW, logicalH, palette.gold);
-      drawLotus(ctx, 34, logicalH - 30 - 104, 156, 104, palette.gold, false);
-      drawLotus(ctx, logicalW - 34 - 156, logicalH - 30 - 104, 156, 104, palette.gold, true);
+      if (!state.showBronzeDrum) {
+        drawLotus(ctx, 34, logicalH - 30 - 98, 148, 98, palette.gold, false);
+      }
+      drawLotus(ctx, logicalW - 34 - 148, logicalH - 30 - 98, 148, 98, palette.gold, true);
     }
 
     // 3. School Logo (Left)

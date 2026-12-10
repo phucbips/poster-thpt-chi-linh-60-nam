@@ -54,7 +54,7 @@
       featureGvcn: true,
       showHonorWings: true,
       showBronzeDrum: true,
-      bronzeDrumOpacity: 0.19,
+      bronzeDrumOpacity: 0.10,
       showLabels: true,
       showOrnaments: true,
       topTitle: 'KỶ NIỆM 60 NĂM THÀNH LẬP TRƯỜNG THPT CHÍ LINH',
@@ -220,6 +220,7 @@
       `frame-${state.frameStyle}`,
       state.showLabels ? '' : 'hide-labels',
       state.showOrnaments ? '' : 'no-ornaments',
+      state.showBronzeDrum ? 'has-bronze-drum' : '',
     ]
       .filter(Boolean)
       .join(' ');
@@ -233,7 +234,7 @@
     };
     if (state.showBronzeDrum && window.BronzeDrum) {
       drumEl.classList.remove('hidden');
-      drumEl.style.opacity = String(state.bronzeDrumOpacity ?? 0.19);
+      drumEl.style.opacity = String(state.bronzeDrumOpacity ?? 0.10);
       drumEl.innerHTML = window.BronzeDrum.buildSvg(dims.w - 56, dims.h - 56, drumColors[state.theme] || '#c99a3e');
     } else {
       drumEl.classList.add('hidden');

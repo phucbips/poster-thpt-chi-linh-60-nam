@@ -1004,12 +1004,16 @@ input:focus-visible {
 .poster-lotus {
   position: absolute;
   bottom: 30px;
-  width: 156px;
-  height: 104px;
+  width: 148px;
+  height: 98px;
   color: var(--p-gold);
-  opacity: 0.52;
+  opacity: 0.34;
   pointer-events: none;
   z-index: 1;
+}
+
+.poster-artboard.has-bronze-drum .lotus-left {
+  display: none;
 }
 
 .lotus-left {
